@@ -1,0 +1,21 @@
+{
+  "processing": {
+    "canvas_width": 1600,
+    "canvas_height": 2000,
+    "product_fill_ratio": 0.84,
+    "brightness_target": 142,
+    "brightness_strength": 0.38,
+    "contrast": 1.02,
+    "sharpness": 1.03,
+    "background_color": "#F2F0EC",
+    "max_size_kb": 500,
+    "manual_review_min_luminance": 60,
+    "manual_review_max_luminance": 220
+  },
+  "exports": {
+    "website": {"width": 1600, "height": 2000, "max_size_kb": 500},
+    "instagram": {"width": 1080, "height": 1350, "max_size_kb": 650},
+    "facebook": {"width": 1200, "height": 1500, "max_size_kb": 700},
+    "marketplace": {"width": 1600, "height": 2000, "max_size_kb": 500}
+  }
+}
