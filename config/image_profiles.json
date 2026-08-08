@@ -2,20 +2,69 @@
   "processing": {
     "canvas_width": 1600,
     "canvas_height": 2000,
-    "product_fill_ratio": 0.84,
-    "brightness_target": 142,
-    "brightness_strength": 0.38,
-    "contrast": 1.02,
-    "sharpness": 1.03,
+    "product_fill_ratio": 0.76,
+    "subject_padding_ratio": 0.06,
+    "brightness_target": 154,
+    "brightness_strength": 0.4,
+    "contrast": 1.0,
+    "sharpness": 1.01,
     "background_color": "#F2F0EC",
     "max_size_kb": 500,
-    "manual_review_min_luminance": 60,
-    "manual_review_max_luminance": 220
+    "manual_review_min_luminance": 58,
+    "manual_review_max_luminance": 222,
+    "shadow_enabled": true,
+    "shadow_opacity": 48,
+    "shadow_blur_radius": 24,
+    "shadow_offset_y": 28,
+    "illumination_blur_ratio": 0.18,
+    "illumination_min_gain": 0.68,
+    "illumination_max_gain": 1.48
+  },
+  "background_removal": {
+    "default_model": "u2netp",
+    "fast_model": "u2netp",
+    "premium_model": "isnet-general-use",
+    "post_process_mask": true,
+    "alpha_matting": false,
+    "preview_max_dimension": 1200
+  },
+  "modes": {
+    "fast": {
+      "preview_size": 900,
+      "brightness_strength_multiplier": 0.9,
+      "model": "u2netp"
+    },
+    "balanced": {
+      "preview_size": 1100,
+      "brightness_strength_multiplier": 1.0,
+      "model": "u2netp"
+    },
+    "premium": {
+      "preview_size": 1500,
+      "brightness_strength_multiplier": 0.95,
+      "model": "isnet-general-use"
+    }
   },
   "exports": {
-    "website": {"width": 1600, "height": 2000, "max_size_kb": 500},
-    "instagram": {"width": 1080, "height": 1350, "max_size_kb": 650},
-    "facebook": {"width": 1200, "height": 1500, "max_size_kb": 700},
-    "marketplace": {"width": 1600, "height": 2000, "max_size_kb": 500}
+    "website": {
+      "width": 1600,
+      "height": 2000,
+      "max_size_kb": 500
+    },
+    "instagram": {
+      "width": 1080,
+      "height": 1350,
+      "max_size_kb": 650
+    },
+    "facebook": {
+      "width": 1200,
+      "height": 1500,
+      "max_size_kb": 700
+    },
+    "marketplace": {
+      "width": 1600,
+      "height": 2000,
+      "max_size_kb": 500
+    }
   }
 }

@@ -1,0 +1,13 @@
+IMPORTANT: Replace only the individual files/folders inside your KADE repo with the contents
+of this restore package. Do NOT replace the entire `kade` folder using Finder's "Replace"
+operation unless you are replacing it with this COMPLETE kade folder.
+
+Safest Terminal method:
+
+cd ~/Documents/KADE
+cp -R /path/to/extracted/KADE_v0_2_full_restore/* .
+cp -R /path/to/extracted/KADE_v0_2_full_restore/.??* . 2>/dev/null || true
+
+Then:
+source .venv/bin/activate
+python run.py

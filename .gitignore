@@ -1,0 +1,16 @@
+
+# Local Python environment
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.DS_Store
+
+# Generated KADE data
+data/inbox/
+data/work/
+data/exports/
+data/reports/
+
+# Local session state
+data/sessions/

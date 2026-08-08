@@ -1,0 +1,7 @@
+Copy the `kade` folder from this hotfix into the root of your KADE repo and merge/replace when asked.
+
+Then run:
+
+cd ~/Documents/KADE
+source .venv/bin/activate
+python run.py
