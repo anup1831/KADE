@@ -10,7 +10,7 @@ from pathlib import Path
 from typing import Callable
 
 import numpy as np
-from PIL import Image, ImageEnhance, ImageFilter, ImageOps, ImageStat
+from PIL import Image, ImageDraw, ImageEnhance, ImageFilter, ImageOps, ImageStat
 
 from kade.core.paths import DATA, CONFIG, ensure_directories
 from .models import Capture, ProcessResult
@@ -644,6 +644,124 @@ class ImageStudioEngine:
         canvas.paste(fitted, (x, y))
         return canvas
 
+    def _apply_optional_crop_resize(
+        self,
+        image,
+        crop_enabled=False,
+        crop_left=0,
+        crop_right=0,
+        crop_top=0,
+        crop_bottom=0,
+        resize_enabled=False,
+        resize_width=1600,
+        resize_height=2000,
+        resize_mode="Fit",
+    ):
+        result = image.convert("RGB")
+
+        if bool(crop_enabled):
+            left_pct = max(0.0, min(95.0, float(crop_left)))
+            right_pct = max(0.0, min(95.0, float(crop_right)))
+            top_pct = max(0.0, min(95.0, float(crop_top)))
+            bottom_pct = max(0.0, min(95.0, float(crop_bottom)))
+
+            if left_pct + right_pct > 90.0:
+                scale = 90.0 / max(left_pct + right_pct, 0.001)
+                left_pct *= scale
+                right_pct *= scale
+
+            if top_pct + bottom_pct > 90.0:
+                scale = 90.0 / max(top_pct + bottom_pct, 0.001)
+                top_pct *= scale
+                bottom_pct *= scale
+
+            left = int(round(result.width * left_pct / 100.0))
+            right = int(round(result.width * (1.0 - right_pct / 100.0)))
+            top = int(round(result.height * top_pct / 100.0))
+            bottom = int(round(result.height * (1.0 - bottom_pct / 100.0)))
+
+            if right > left and bottom > top:
+                result = result.crop((left, top, right, bottom))
+
+        if bool(resize_enabled):
+            try:
+                target_width = int(float(resize_width))
+                target_height = int(float(resize_height))
+            except Exception:
+                target_width = result.width
+                target_height = result.height
+
+            target_width = max(100, min(8000, target_width))
+            target_height = max(100, min(8000, target_height))
+
+            mode = str(resize_mode or "Fit").strip().lower()
+
+            if mode == "fill":
+                result = ImageOps.fit(
+                    result,
+                    (target_width, target_height),
+                    method=Image.Resampling.LANCZOS,
+                    centering=(0.5, 0.5),
+                )
+            else:
+                corners = [
+                    result.getpixel((0, 0)),
+                    result.getpixel((result.width - 1, 0)),
+                    result.getpixel((0, result.height - 1)),
+                    result.getpixel((result.width - 1, result.height - 1)),
+                ]
+                fill = tuple(
+                    int(round(sum(pixel[channel] for pixel in corners) / len(corners)))
+                    for channel in range(3)
+                )
+                result = ImageOps.pad(
+                    result,
+                    (target_width, target_height),
+                    method=Image.Resampling.LANCZOS,
+                    color=fill,
+                    centering=(0.5, 0.5),
+                )
+
+        return result
+
+    def _apply_eraser(self, image, background, eraser_enabled=False, eraser_strokes=None):
+        if not eraser_enabled or not eraser_strokes:
+            return image
+
+        result = image.convert("RGB")
+        clean_background = self._make_background(background).convert("RGB")
+        if clean_background.size != result.size:
+            clean_background = ImageOps.fit(
+                clean_background, result.size, method=Image.Resampling.LANCZOS
+            )
+
+        mask = Image.new("L", result.size, 0)
+        draw = ImageDraw.Draw(mask)
+        for stroke in eraser_strokes:
+            if not isinstance(stroke, dict):
+                continue
+            points = stroke.get("points", [])
+            if not points:
+                continue
+            width = max(2, int(round(float(stroke.get("size", 4.0)) * result.width / 100.0)))
+            pixels = [
+                (
+                    int(max(0.0, min(1.0, float(point[0]))) * (result.width - 1)),
+                    int(max(0.0, min(1.0, float(point[1]))) * (result.height - 1)),
+                )
+                for point in points if isinstance(point, (list, tuple)) and len(point) >= 2
+            ]
+            if not pixels:
+                continue
+            if len(pixels) == 1:
+                x, y = pixels[0]
+                radius = width // 2
+                draw.ellipse((x - radius, y - radius, x + radius, y + radius), fill=255)
+            else:
+                draw.line(pixels, fill=255, width=width, joint="curve")
+
+        return Image.composite(clean_background, result, mask)
+
     @staticmethod
     def _save_under_limit(image, target, max_kb):
         target.parent.mkdir(parents=True, exist_ok=True)
@@ -690,6 +808,17 @@ class ImageStudioEngine:
         saturation=0,
         vibrance=0,
         corner_light=0,
+        crop_enabled=False,
+        crop_left=0,
+        crop_right=0,
+        crop_top=0,
+        crop_bottom=0,
+        resize_enabled=False,
+        resize_width=1600,
+        resize_height=2000,
+        resize_mode="Fit",
+        eraser_enabled=False,
+        eraser_strokes=None,
     ):
         source, _ = self._resolve_source(capture)
 
@@ -719,6 +848,23 @@ class ImageStudioEngine:
             vibrance,
             corner_light,
             mode,
+        )
+
+        final = self._apply_eraser(
+            final, background, eraser_enabled, eraser_strokes
+        )
+
+        final = self._apply_optional_crop_resize(
+            final,
+            crop_enabled,
+            crop_left,
+            crop_right,
+            crop_top,
+            crop_bottom,
+            resize_enabled,
+            resize_width,
+            resize_height,
+            resize_mode,
         )
 
         preview = final.copy()
@@ -853,6 +999,17 @@ class ImageStudioEngine:
         saturation=0,
         vibrance=0,
         corner_light=0,
+        crop_enabled=False,
+        crop_left=0,
+        crop_right=0,
+        crop_top=0,
+        crop_bottom=0,
+        resize_enabled=False,
+        resize_width=1600,
+        resize_height=2000,
+        resize_mode="Fit",
+        eraser_enabled=False,
+        eraser_strokes=None,
         per_image_settings=None,
         resume=True,
     ):
@@ -917,6 +1074,17 @@ class ImageStudioEngine:
                     "corner_light",
                     corner_light,
                 ),
+                "crop_enabled": settings.get("crop_enabled", crop_enabled),
+                "crop_left": settings.get("crop_left", crop_left),
+                "crop_right": settings.get("crop_right", crop_right),
+                "crop_top": settings.get("crop_top", crop_top),
+                "crop_bottom": settings.get("crop_bottom", crop_bottom),
+                "resize_enabled": settings.get("resize_enabled", resize_enabled),
+                "resize_width": settings.get("resize_width", resize_width),
+                "resize_height": settings.get("resize_height", resize_height),
+                "resize_mode": settings.get("resize_mode", resize_mode),
+                "eraser_enabled": settings.get("eraser_enabled", eraser_enabled),
+                "eraser_strokes": settings.get("eraser_strokes", eraser_strokes or []),
             }
 
             current_signature = self._processing_signature(
@@ -1036,6 +1204,26 @@ class ImageStudioEngine:
                     effective_settings["vibrance"],
                     effective_settings["corner_light"],
                     mode,
+                )
+
+                final = self._apply_eraser(
+                    final,
+                    background,
+                    effective_settings["eraser_enabled"],
+                    effective_settings["eraser_strokes"],
+                )
+
+                final = self._apply_optional_crop_resize(
+                    final,
+                    effective_settings["crop_enabled"],
+                    effective_settings["crop_left"],
+                    effective_settings["crop_right"],
+                    effective_settings["crop_top"],
+                    effective_settings["crop_bottom"],
+                    effective_settings["resize_enabled"],
+                    effective_settings["resize_width"],
+                    effective_settings["resize_height"],
+                    effective_settings["resize_mode"],
                 )
 
                 review = (

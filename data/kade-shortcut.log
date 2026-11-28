@@ -1,0 +1,136 @@
+Fatal Python error: init_import_site: Failed to import the site module
+Python runtime state: initialized
+Traceback (most recent call last):
+  File "<frozen importlib._bootstrap>", line 1360, in _find_and_load
+  File "<frozen importlib._bootstrap>", line 1331, in _find_and_load_unlocked
+  File "<frozen importlib._bootstrap>", line 935, in _load_unlocked
+  File "<frozen importlib._bootstrap>", line 1176, in exec_module
+  File "<frozen site>", line 636, in <module>
+  File "<frozen site>", line 619, in main
+  File "<frozen site>", line 537, in venv
+PermissionError: [Errno 1] Operation not permitted: '/Users/anup/Documents/KADE/.venv/pyvenv.cfg'
+Fatal Python error: init_import_site: Failed to import the site module
+Python runtime state: initialized
+Traceback (most recent call last):
+  File "<frozen importlib._bootstrap>", line 1360, in _find_and_load
+  File "<frozen importlib._bootstrap>", line 1331, in _find_and_load_unlocked
+  File "<frozen importlib._bootstrap>", line 935, in _load_unlocked
+  File "<frozen importlib._bootstrap>", line 1176, in exec_module
+  File "<frozen site>", line 636, in <module>
+  File "<frozen site>", line 619, in main
+  File "<frozen site>", line 537, in venv
+PermissionError: [Errno 1] Operation not permitted: '/Users/anup/Documents/KADE/.venv/pyvenv.cfg'
+Fatal Python error: init_import_site: Failed to import the site module
+Python runtime state: initialized
+Traceback (most recent call last):
+  File "<frozen importlib._bootstrap>", line 1360, in _find_and_load
+  File "<frozen importlib._bootstrap>", line 1331, in _find_and_load_unlocked
+  File "<frozen importlib._bootstrap>", line 935, in _load_unlocked
+  File "<frozen importlib._bootstrap>", line 1176, in exec_module
+  File "<frozen site>", line 636, in <module>
+  File "<frozen site>", line 619, in main
+  File "<frozen site>", line 537, in venv
+PermissionError: [Errno 1] Operation not permitted: '/Users/anup/Documents/KADE/.venv/pyvenv.cfg'
+Fatal Python error: init_import_site: Failed to import the site module
+Python runtime state: initialized
+Traceback (most recent call last):
+  File "<frozen importlib._bootstrap>", line 1360, in _find_and_load
+  File "<frozen importlib._bootstrap>", line 1331, in _find_and_load_unlocked
+  File "<frozen importlib._bootstrap>", line 935, in _load_unlocked
+  File "<frozen importlib._bootstrap>", line 1176, in exec_module
+  File "<frozen site>", line 636, in <module>
+  File "<frozen site>", line 619, in main
+  File "<frozen site>", line 537, in venv
+PermissionError: [Errno 1] Operation not permitted: '/Users/anup/Documents/KADE/.venv/pyvenv.cfg'
+Fatal Python error: init_import_site: Failed to import the site module
+Python runtime state: initialized
+Traceback (most recent call last):
+  File "<frozen importlib._bootstrap>", line 1360, in _find_and_load
+  File "<frozen importlib._bootstrap>", line 1331, in _find_and_load_unlocked
+  File "<frozen importlib._bootstrap>", line 935, in _load_unlocked
+  File "<frozen importlib._bootstrap>", line 1176, in exec_module
+  File "<frozen site>", line 636, in <module>
+  File "<frozen site>", line 619, in main
+  File "<frozen site>", line 537, in venv
+PermissionError: [Errno 1] Operation not permitted: '/Users/anup/Documents/KADE/.venv/pyvenv.cfg'
+Fatal Python error: init_import_site: Failed to import the site module
+Python runtime state: initialized
+Traceback (most recent call last):
+  File "<frozen importlib._bootstrap>", line 1360, in _find_and_load
+  File "<frozen importlib._bootstrap>", line 1331, in _find_and_load_unlocked
+  File "<frozen importlib._bootstrap>", line 935, in _load_unlocked
+  File "<frozen importlib._bootstrap>", line 1176, in exec_module
+  File "<frozen site>", line 636, in <module>
+  File "<frozen site>", line 619, in main
+  File "<frozen site>", line 537, in venv
+PermissionError: [Errno 1] Operation not permitted: '/Users/anup/Documents/KADE/.venv/pyvenv.cfg'
+Fatal Python error: init_import_site: Failed to import the site module
+Python runtime state: initialized
+Traceback (most recent call last):
+  File "<frozen importlib._bootstrap>", line 1360, in _find_and_load
+  File "<frozen importlib._bootstrap>", line 1331, in _find_and_load_unlocked
+  File "<frozen importlib._bootstrap>", line 935, in _load_unlocked
+  File "<frozen importlib._bootstrap>", line 1176, in exec_module
+  File "<frozen site>", line 636, in <module>
+  File "<frozen site>", line 619, in main
+  File "<frozen site>", line 537, in venv
+PermissionError: [Errno 1] Operation not permitted: '/Users/anup/Documents/KADE/.venv/pyvenv.cfg'
+Fatal Python error: init_import_site: Failed to import the site module
+Python runtime state: initialized
+Traceback (most recent call last):
+  File "<frozen importlib._bootstrap>", line 1360, in _find_and_load
+  File "<frozen importlib._bootstrap>", line 1331, in _find_and_load_unlocked
+  File "<frozen importlib._bootstrap>", line 935, in _load_unlocked
+  File "<frozen importlib._bootstrap>", line 1176, in exec_module
+  File "<frozen site>", line 636, in <module>
+  File "<frozen site>", line 619, in main
+  File "<frozen site>", line 537, in venv
+PermissionError: [Errno 1] Operation not permitted: '/Users/anup/Documents/KADE/.venv/pyvenv.cfg'
+Fatal Python error: init_import_site: Failed to import the site module
+Python runtime state: initialized
+Traceback (most recent call last):
+  File "<frozen importlib._bootstrap>", line 1360, in _find_and_load
+  File "<frozen importlib._bootstrap>", line 1331, in _find_and_load_unlocked
+  File "<frozen importlib._bootstrap>", line 935, in _load_unlocked
+  File "<frozen importlib._bootstrap>", line 1176, in exec_module
+  File "<frozen site>", line 636, in <module>
+  File "<frozen site>", line 619, in main
+  File "<frozen site>", line 537, in venv
+PermissionError: [Errno 1] Operation not permitted: '/Users/anup/Documents/KADE/.venv/pyvenv.cfg'
+Fatal Python error: init_import_site: Failed to import the site module
+Python runtime state: initialized
+Traceback (most recent call last):
+  File "<frozen importlib._bootstrap>", line 1360, in _find_and_load
+  File "<frozen importlib._bootstrap>", line 1331, in _find_and_load_unlocked
+  File "<frozen importlib._bootstrap>", line 935, in _load_unlocked
+  File "<frozen importlib._bootstrap>", line 1176, in exec_module
+  File "<frozen site>", line 636, in <module>
+  File "<frozen site>", line 619, in main
+  File "<frozen site>", line 537, in venv
+PermissionError: [Errno 1] Operation not permitted: '/Users/anup/Documents/KADE/.venv/pyvenv.cfg'
+Fatal Python error: init_import_site: Failed to import the site module
+Python runtime state: initialized
+Traceback (most recent call last):
+  File "<frozen importlib._bootstrap>", line 1360, in _find_and_load
+  File "<frozen importlib._bootstrap>", line 1331, in _find_and_load_unlocked
+  File "<frozen importlib._bootstrap>", line 935, in _load_unlocked
+  File "<frozen importlib._bootstrap>", line 1176, in exec_module
+  File "<frozen site>", line 636, in <module>
+  File "<frozen site>", line 619, in main
+  File "<frozen site>", line 537, in venv
+PermissionError: [Errno 1] Operation not permitted: '/Users/anup/Documents/KADE/.venv/pyvenv.cfg'
+Fatal Python error: init_import_site: Failed to import the site module
+Python runtime state: initialized
+Traceback (most recent call last):
+  File "<frozen importlib._bootstrap>", line 1360, in _find_and_load
+  File "<frozen importlib._bootstrap>", line 1331, in _find_and_load_unlocked
+  File "<frozen importlib._bootstrap>", line 935, in _load_unlocked
+  File "<frozen importlib._bootstrap>", line 1176, in exec_module
+  File "<frozen site>", line 636, in <module>
+  File "<frozen site>", line 619, in main
+  File "<frozen site>", line 537, in venv
+PermissionError: [Errno 1] Operation not permitted: '/Users/anup/Documents/KADE/.venv/pyvenv.cfg'
+Downloading data from 'https://github.com/danielgatis/rembg/releases/download/v0.0.0/isnet-general-use.onnx' to file '/Users/anup/.u2net/isnet-general-use.onnx'.
+  0%|                                               | 0.00/179M [00:00<?, ?B/s]  0%|▏                                      | 753k/179M [00:00<00:24, 7.23MB/s]  1%|▎                                     | 1.56M/179M [00:00<00:23, 7.68MB/s]  1%|▍                                     | 2.34M/179M [00:00<00:23, 7.57MB/s]  2%|▋                                     | 3.10M/179M [00:00<00:23, 7.44MB/s]  2%|▊                                     | 3.98M/179M [00:00<00:22, 7.93MB/s]  3%|█                                     | 4.78M/179M [00:00<00:22, 7.87MB/s]  3%|█▏                                    | 5.57M/179M [00:00<00:22, 7.79MB/s]  4%|█▎                                    | 6.35M/179M [00:00<00:23, 7.40MB/s]  4%|█▌                                    | 7.09M/179M [00:00<00:25, 6.78MB/s]  4%|█▋                                    | 7.89M/179M [00:01<00:23, 7.12MB/s]  5%|█▊                                    | 8.63M/179M [00:01<00:23, 7.19MB/s]  5%|█▉                                    | 9.36M/179M [00:01<00:23, 7.20MB/s]  6%|██▏                                   | 10.1M/179M [00:01<00:24, 6.89MB/s]  6%|██▎                                   | 10.8M/179M [00:01<00:24, 6.73MB/s]  6%|██▍                                   | 11.5M/179M [00:01<00:24, 6.81MB/s]  7%|██▌                                   | 12.3M/179M [00:01<00:23, 7.05MB/s]  7%|██▊                                   | 13.0M/179M [00:01<00:23, 7.04MB/s]  8%|██▉                                   | 13.7M/179M [00:01<00:23, 6.95MB/s]  8%|███                                   | 14.4M/179M [00:02<00:23, 7.11MB/s]  9%|███▎                                  | 15.3M/179M [00:02<00:21, 7.50MB/s]  9%|███▍                                  | 16.1M/179M [00:02<00:21, 7.50MB/s]  9%|███▌                                  | 16.9M/179M [00:02<00:21, 7.54MB/s] 10%|███▋                                  | 17.6M/179M [00:02<00:22, 7.19MB/s] 10%|███▉                                  | 18.4M/179M [00:02<00:22, 7.24MB/s] 11%|████                                  | 19.1M/179M [00:02<00:23, 6.93MB/s] 11%|████▏                                 | 19.9M/179M [00:02<00:22, 7.07MB/s] 12%|████▍                                 | 20.8M/179M [00:02<00:20, 7.65MB/s] 12%|████▌                                 | 21.6M/179M [00:02<00:20, 7.66MB/s] 13%|████▊                                 | 22.3M/179M [00:03<00:21, 7.20MB/s] 13%|████▉                                 | 23.1M/179M [00:03<00:21, 7.40MB/s] 13%|█████                                 | 23.9M/179M [00:03<00:20, 7.38MB/s] 14%|█████▏                                | 24.6M/179M [00:03<00:22, 6.87MB/s] 14%|█████▍                                | 25.4M/179M [00:03<00:21, 7.03MB/s] 15%|█████▌                                | 26.2M/179M [00:03<00:20, 7.37MB/s] 15%|█████▋                                | 27.0M/179M [00:03<00:20, 7.48MB/s] 16%|█████▉                                | 27.8M/179M [00:03<00:19, 7.56MB/s] 16%|██████                                | 28.5M/179M [00:03<00:19, 7.56MB/s] 16%|██████▏                               | 29.4M/179M [00:04<00:19, 7.74MB/s] 17%|██████▍                               | 30.2M/179M [00:04<00:18, 7.93MB/s] 17%|██████▌                               | 31.0M/179M [00:04<00:19, 7.69MB/s] 18%|██████▊                               | 31.8M/179M [00:04<00:19, 7.55MB/s] 18%|██████▉                               | 32.5M/179M [00:04<00:19, 7.33MB/s] 19%|███████                               | 33.3M/179M [00:04<00:19, 7.48MB/s] 19%|███████▎                              | 34.1M/179M [00:04<00:19, 7.47MB/s] 20%|███████▍                              | 35.0M/179M [00:04<00:18, 7.90MB/s] 20%|███████▌                              | 35.8M/179M [00:04<00:19, 7.49MB/s] 20%|███████▊                              | 36.5M/179M [00:04<00:20, 7.05MB/s] 21%|███████▉                              | 37.3M/179M [00:05<00:19, 7.18MB/s] 21%|████████                              | 38.0M/179M [00:05<00:21, 6.50MB/s] 22%|████████▏                             | 38.7M/179M [00:05<00:29, 4.81MB/s] 22%|████████▎                             | 39.4M/179M [00:05<00:26, 5.18MB/s] 22%|████████▌                             | 40.2M/179M [00:05<00:23, 5.86MB/s] 23%|████████▋                             | 40.9M/179M [00:05<00:22, 6.14MB/s] 23%|████████▊                             | 41.6M/179M [00:05<00:21, 6.45MB/s] 24%|█████████                             | 42.5M/179M [00:05<00:19, 6.95MB/s] 24%|█████████▏                            | 43.3M/179M [00:06<00:18, 7.34MB/s] 25%|█████████▎                            | 44.1M/179M [00:08<01:56, 1.16MB/s] 26%|█████████▉                            | 46.9M/179M [00:08<00:47, 2.79MB/s] 28%|██████████▍                           | 49.3M/179M [00:08<00:29, 4.43MB/s] 28%|██████████▊                           | 50.9M/179M [00:08<00:24, 5.12MB/s] 29%|███████████                           | 52.2M/179M [00:08<00:22, 5.53MB/s] 30%|███████████▎                          | 53.4M/179M [00:08<00:21, 5.86MB/s] 30%|███████████▌                          | 54.4M/179M [00:08<00:20, 6.20MB/s] 31%|███████████▊                          | 55.3M/179M [00:09<00:20, 6.04MB/s] 31%|███████████▉                          | 56.2M/179M [00:09<00:19, 6.15MB/s] 32%|████████████                          | 57.0M/179M [00:09<00:19, 6.13MB/s] 32%|████████████▎                         | 57.8M/179M [00:09<00:18, 6.40MB/s] 33%|████████████▍                         | 58.6M/179M [00:09<00:17, 6.77MB/s] 33%|████████████▌                         | 59.3M/179M [00:09<00:18, 6.57MB/s] 34%|████████████▊                         | 60.0M/179M [00:09<00:17, 6.63MB/s] 34%|████████████▉                         | 60.8M/179M [00:09<00:17, 6.81MB/s] 34%|█████████████                         | 61.5M/179M [00:10<00:16, 6.96MB/s] 35%|█████████████▎                        | 62.4M/179M [00:10<00:15, 7.32MB/s] 35%|█████████████▍                        | 63.1M/179M [00:10<00:16, 7.05MB/s] 36%|█████████████▌                        | 63.8M/179M [00:10<00:19, 6.04MB/s] 36%|█████████████▋                        | 64.6M/179M [00:10<00:17, 6.45MB/s] 37%|█████████████▉                        | 65.3M/179M [00:10<00:17, 6.61MB/s] 37%|██████████████                        | 66.0M/179M [00:10<00:16, 6.75MB/s] 37%|██████████████▏                       | 66.8M/179M [00:10<00:15, 7.08MB/s] 38%|██████████████▍                       | 67.6M/179M [00:10<00:15, 7.31MB/s] 38%|██████████████▌                       | 68.4M/179M [00:11<00:15, 7.25MB/s] 39%|██████████████▋                       | 69.1M/179M [00:11<00:15, 7.26MB/s] 39%|██████████████▊                       | 69.8M/179M [00:11<00:15, 7.22MB/s] 39%|███████████████                       | 70.5M/179M [00:11<00:15, 7.12MB/s] 40%|███████████████▏                      | 71.3M/179M [00:11<00:15, 7.01MB/s] 40%|███████████████▎                      | 72.0M/179M [00:11<00:15, 7.01MB/s] 41%|███████████████▍                      | 72.7M/179M [00:11<00:16, 6.56MB/s] 41%|███████████████▌                      | 73.4M/179M [00:11<00:15, 6.82MB/s] 41%|███████████████▊                      | 74.1M/179M [00:11<00:15, 6.81MB/s] 42%|███████████████▉                      | 74.8M/179M [00:11<00:15, 6.88MB/s] 42%|████████████████                      | 75.5M/179M [00:12<00:15, 6.59MB/s] 43%|████████████████▏                     | 76.2M/179M [00:12<00:15, 6.68MB/s] 43%|████████████████▎                     | 77.0M/179M [00:12<00:14, 6.88MB/s] 43%|████████████████▌                     | 77.7M/179M [00:12<00:14, 7.06MB/s] 44%|████████████████▋                     | 78.5M/179M [00:12<00:13, 7.23MB/s] 44%|████████████████▊                     | 79.3M/179M [00:12<00:13, 7.37MB/s] 45%|█████████████████                     | 80.0M/179M [00:12<00:14, 7.00MB/s] 45%|█████████████████▏                    | 80.7M/179M [00:12<00:13, 7.07MB/s] 46%|█████████████████▎                    | 81.4M/179M [00:12<00:15, 6.32MB/s] 46%|█████████████████▍                    | 82.1M/179M [00:13<00:14, 6.48MB/s] 46%|█████████████████▋                    | 82.9M/179M [00:13<00:14, 6.63MB/s] 47%|█████████████████▊                    | 83.6M/179M [00:13<00:14, 6.73MB/s] 47%|█████████████████▉                    | 84.3M/179M [00:13<00:13, 6.76MB/s] 48%|██████████████████                    | 85.0M/179M [00:13<00:13, 7.01MB/s] 48%|██████████████████▎                   | 85.9M/179M [00:13<00:12, 7.30MB/s] 48%|██████████████████▍                   | 86.6M/179M [00:13<00:13, 6.93MB/s] 49%|██████████████████▌                   | 87.3M/179M [00:13<00:15, 5.77MB/s] 49%|██████████████████▋                   | 87.9M/179M [00:13<00:17, 5.18MB/s] 50%|██████████████████▊                   | 88.7M/179M [00:14<00:15, 5.65MB/s] 50%|██████████████████▉                   | 89.3M/179M [00:14<00:16, 5.41MB/s] 50%|███████████████████▏                  | 90.0M/179M [00:14<00:15, 5.77MB/s] 51%|███████████████████▎                  | 90.9M/179M [00:14<00:13, 6.44MB/s] 51%|███████████████████▍                  | 91.6M/179M [00:14<00:13, 6.63MB/s] 52%|███████████████████▋                  | 92.5M/179M [00:14<00:12, 7.14MB/s] 52%|███████████████████▊                  | 93.2M/179M [00:14<00:12, 7.11MB/s] 53%|████████████████████                  | 94.0M/179M [00:14<00:11, 7.35MB/s] 53%|████████████████████▏                 | 94.8M/179M [00:14<00:11, 7.49MB/s] 54%|████████████████████▎                 | 95.6M/179M [00:15<00:11, 7.26MB/s] 54%|████████████████████▍                 | 96.3M/179M [00:15<00:12, 6.80MB/s] 54%|████████████████████▋                 | 97.0M/179M [00:15<00:12, 6.77MB/s] 55%|████████████████████▊                 | 97.7M/179M [00:15<00:12, 6.49MB/s] 55%|████████████████████▉                 | 98.4M/179M [00:15<00:12, 6.37MB/s] 55%|█████████████████████                 | 99.0M/179M [00:15<00:12, 6.42MB/s] 56%|█████████████████████▏                | 99.7M/179M [00:15<00:12, 6.25MB/s] 56%|█████████████████████▉                 | 100M/179M [00:15<00:12, 6.14MB/s] 57%|██████████████████████                 | 101M/179M [00:15<00:12, 6.43MB/s] 57%|██████████████████████▏                | 102M/179M [00:16<00:11, 6.50MB/s] 57%|██████████████████████▎                | 102M/179M [00:16<00:11, 6.68MB/s] 58%|██████████████████████▌                | 103M/179M [00:16<00:10, 7.33MB/s] 58%|██████████████████████▋                | 104M/179M [00:16<00:10, 7.15MB/s] 59%|██████████████████████▊                | 105M/179M [00:16<00:10, 6.87MB/s] 59%|███████████████████████                | 105M/179M [00:16<00:10, 6.71MB/s] 59%|███████████████████████▏               | 106M/179M [00:16<00:10, 6.88MB/s] 60%|███████████████████████▎               | 107M/179M [00:16<00:10, 6.57MB/s] 60%|███████████████████████▍               | 108M/179M [00:16<00:10, 6.62MB/s] 61%|███████████████████████▋               | 108M/179M [00:16<00:10, 6.89MB/s] 61%|███████████████████████▊               | 109M/179M [00:17<00:09, 7.11MB/s] 61%|███████████████████████▉               | 110M/179M [00:17<00:09, 7.04MB/s] 62%|████████████████████████▏              | 111M/179M [00:17<00:09, 7.10MB/s] 62%|████████████████████████▎              | 111M/179M [00:17<00:09, 7.26MB/s] 63%|████████████████████████▍              | 112M/179M [00:17<00:09, 7.33MB/s] 63%|████████████████████████▋              | 113M/179M [00:17<00:08, 7.45MB/s] 64%|████████████████████████▊              | 114M/179M [00:17<00:08, 7.45MB/s] 64%|████████████████████████▉              | 114M/179M [00:17<00:08, 7.49MB/s] 64%|█████████████████████████▏             | 115M/179M [00:17<00:08, 7.44MB/s] 65%|█████████████████████████▎             | 116M/179M [00:18<00:09, 6.95MB/s] 65%|█████████████████████████▍             | 117M/179M [00:18<00:08, 7.19MB/s] 66%|█████████████████████████▋             | 117M/179M [00:18<00:08, 7.38MB/s] 66%|█████████████████████████▊             | 118M/179M [00:18<00:08, 7.27MB/s] 67%|█████████████████████████▉             | 119M/179M [00:18<00:08, 6.98MB/s] 67%|██████████████████████████▏            | 120M/179M [00:18<00:08, 7.20MB/s] 67%|██████████████████████████▎            | 120M/179M [00:18<00:07, 7.34MB/s] 68%|██████████████████████████▍            | 121M/179M [00:18<00:08, 7.14MB/s] 68%|██████████████████████████▌            | 122M/179M [00:18<00:09, 6.25MB/s] 69%|██████████████████████████▊            | 123M/179M [00:19<00:09, 6.18MB/s] 69%|██████████████████████████▉            | 123M/179M [00:19<00:09, 5.92MB/s] 69%|███████████████████████████            | 124M/179M [00:19<00:08, 6.15MB/s] 70%|███████████████████████████▏           | 125M/179M [00:19<00:08, 6.10MB/s] 70%|███████████████████████████▎           | 125M/179M [00:19<00:08, 6.55MB/s] 71%|███████████████████████████▌           | 126M/179M [00:19<00:07, 6.82MB/s] 71%|███████████████████████████▋           | 127M/179M [00:19<00:07, 6.88MB/s] 71%|███████████████████████████▊           | 127M/179M [00:19<00:08, 6.24MB/s] 72%|███████████████████████████▉           | 128M/179M [00:19<00:08, 6.28MB/s] 72%|████████████████████████████▏          | 129M/179M [00:19<00:07, 6.42MB/s] 73%|████████████████████████████▎          | 130M/179M [00:20<00:08, 5.91MB/s] 73%|████████████████████████████▍          | 130M/179M [00:20<00:08, 5.66MB/s] 73%|████████████████████████████▌          | 131M/179M [00:20<00:08, 5.90MB/s] 74%|████████████████████████████▋          | 132M/179M [00:20<00:07, 6.22MB/s] 74%|████████████████████████████▊          | 132M/179M [00:20<00:07, 6.15MB/s] 74%|█████████████████████████████          | 133M/179M [00:20<00:06, 6.54MB/s] 75%|█████████████████████████████▏         | 134M/179M [00:20<00:06, 6.61MB/s] 75%|█████████████████████████████▎         | 134M/179M [00:20<00:06, 6.57MB/s] 76%|█████████████████████████████▍         | 135M/179M [00:20<00:06, 6.66MB/s] 76%|█████████████████████████████▌         | 136M/179M [00:21<00:06, 6.64MB/s] 76%|█████████████████████████████▊         | 136M/179M [00:21<00:06, 6.92MB/s] 77%|█████████████████████████████▉         | 137M/179M [00:21<00:06, 6.65MB/s] 77%|██████████████████████████████         | 138M/179M [00:21<00:05, 6.93MB/s] 78%|██████████████████████████████▏        | 139M/179M [00:21<00:05, 6.81MB/s] 78%|██████████████████████████████▍        | 139M/179M [00:21<00:05, 6.82MB/s] 78%|██████████████████████████████▌        | 140M/179M [00:21<00:05, 6.86MB/s] 79%|██████████████████████████████▋        | 141M/179M [00:21<00:05, 6.87MB/s] 79%|██████████████████████████████▊        | 141M/179M [00:21<00:05, 6.68MB/s] 80%|███████████████████████████████        | 142M/179M [00:22<00:05, 6.95MB/s] 80%|███████████████████████████████▏       | 143M/179M [00:22<00:06, 5.82MB/s] 80%|███████████████████████████████▎       | 143M/179M [00:22<00:07, 4.78MB/s] 81%|███████████████████████████████▍       | 144M/179M [00:22<00:07, 4.92MB/s] 81%|███████████████████████████████▌       | 145M/179M [00:22<00:05, 5.78MB/s] 82%|███████████████████████████████▊       | 146M/179M [00:22<00:05, 6.48MB/s] 82%|███████████████████████████████▉       | 146M/179M [00:22<00:04, 6.50MB/s] 82%|████████████████████████████████       | 147M/179M [00:22<00:05, 6.25MB/s] 83%|████████████████████████████████▏      | 148M/179M [00:22<00:04, 6.29MB/s] 83%|████████████████████████████████▍      | 148M/179M [00:23<00:04, 6.57MB/s] 83%|████████████████████████████████▌      | 149M/179M [00:23<00:04, 6.46MB/s] 84%|████████████████████████████████▋      | 150M/179M [00:23<00:04, 6.67MB/s] 84%|████████████████████████████████▉      | 151M/179M [00:23<00:03, 7.05MB/s] 85%|█████████████████████████████████      | 151M/179M [00:23<00:03, 6.94MB/s] 85%|█████████████████████████████████▏     | 152M/179M [00:23<00:03, 6.89MB/s] 86%|█████████████████████████████████▎     | 153M/179M [00:23<00:03, 6.61MB/s] 86%|█████████████████████████████████▍     | 153M/179M [00:23<00:03, 6.46MB/s] 86%|█████████████████████████████████▋     | 154M/179M [00:23<00:03, 6.47MB/s] 87%|█████████████████████████████████▊     | 155M/179M [00:24<00:03, 6.74MB/s] 87%|█████████████████████████████████▉     | 156M/179M [00:24<00:03, 6.95MB/s] 88%|██████████████████████████████████▏    | 156M/179M [00:24<00:03, 7.13MB/s] 88%|██████████████████████████████████▎    | 157M/179M [00:24<00:03, 6.63MB/s] 88%|██████████████████████████████████▍    | 158M/179M [00:24<00:03, 6.80MB/s] 89%|██████████████████████████████████▌    | 159M/179M [00:24<00:02, 6.87MB/s] 89%|██████████████████████████████████▊    | 159M/179M [00:24<00:02, 6.94MB/s] 90%|██████████████████████████████████▉    | 160M/179M [00:24<00:02, 7.05MB/s] 90%|███████████████████████████████████    | 161M/179M [00:24<00:02, 6.97MB/s] 90%|███████████████████████████████████▎   | 162M/179M [00:24<00:02, 7.36MB/s] 91%|███████████████████████████████████▍   | 162M/179M [00:25<00:02, 7.20MB/s] 91%|███████████████████████████████████▌   | 163M/179M [00:25<00:02, 6.92MB/s] 92%|███████████████████████████████████▊   | 164M/179M [00:25<00:02, 6.96MB/s] 92%|███████████████████████████████████▉   | 165M/179M [00:25<00:01, 7.28MB/s] 93%|████████████████████████████████████   | 165M/179M [00:25<00:01, 7.33MB/s] 93%|████████████████████████████████████▎  | 166M/179M [00:25<00:01, 7.55MB/s] 93%|████████████████████████████████████▍  | 167M/179M [00:25<00:01, 7.02MB/s] 94%|████████████████████████████████████▌  | 168M/179M [00:25<00:01, 6.85MB/s] 94%|████████████████████████████████████▊  | 168M/179M [00:25<00:01, 7.06MB/s] 95%|████████████████████████████████████▉  | 169M/179M [00:26<00:01, 7.35MB/s] 95%|█████████████████████████████████████  | 170M/179M [00:26<00:01, 7.20MB/s] 96%|█████████████████████████████████████▎ | 171M/179M [00:26<00:01, 7.08MB/s] 96%|█████████████████████████████████████▍ | 171M/179M [00:26<00:01, 7.04MB/s] 96%|█████████████████████████████████████▌ | 172M/179M [00:26<00:00, 7.12MB/s] 97%|█████████████████████████████████████▊ | 173M/179M [00:26<00:00, 7.39MB/s] 97%|█████████████████████████████████████▉ | 174M/179M [00:26<00:00, 7.37MB/s] 98%|██████████████████████████████████████ | 174M/179M [00:26<00:00, 7.37MB/s] 98%|██████████████████████████████████████▎| 175M/179M [00:26<00:00, 7.49MB/s] 99%|██████████████████████████████████████▍| 176M/179M [00:27<00:00, 6.78MB/s] 99%|██████████████████████████████████████▌| 177M/179M [00:27<00:00, 6.97MB/s] 99%|██████████████████████████████████████▋| 177M/179M [00:27<00:00, 7.01MB/s]100%|██████████████████████████████████████▉| 178M/179M [00:27<00:00, 7.18MB/s]  0%|                                               | 0.00/179M [00:00<?, ?B/s]100%|████████████████████████████████████████| 179M/179M [00:00<00:00, 640GB/s]
+/usr/local/Cellar/python@3.12/3.12.13_4/Frameworks/Python.framework/Versions/3.12/lib/python3.12/multiprocessing/resource_tracker.py:279: UserWarning: resource_tracker: There appear to be 1 leaked semaphore objects to clean up at shutdown
+  warnings.warn('resource_tracker: There appear to be %d '

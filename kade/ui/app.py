@@ -26,6 +26,15 @@ class KADEApp(tk.Tk):
         self.engine = ImageStudioEngine()
         self.captures = []
         self.preview_photo = None
+        self.preview_image_size = None
+        self.preview_image_box = None
+        self.crop_editing = False
+        self.crop_drag_mode = None
+        self.crop_drag_start = None
+        self.crop_start_rect = None
+        self.crop_before_edit = None
+        self.eraser_editing = False
+        self.eraser_active_stroke = None
         self.preview_index = 0
         self.image_settings = {}
         self.review_window = None
@@ -55,6 +64,20 @@ class KADEApp(tk.Tk):
         self.saturation = tk.DoubleVar(value=0)
         self.vibrance = tk.DoubleVar(value=0)
         self.corner_light = tk.DoubleVar(value=0)
+
+        self.crop_enabled = tk.BooleanVar(value=False)
+        self.crop_left = tk.DoubleVar(value=0)
+        self.crop_right = tk.DoubleVar(value=0)
+        self.crop_top = tk.DoubleVar(value=0)
+        self.crop_bottom = tk.DoubleVar(value=0)
+
+        self.resize_enabled = tk.BooleanVar(value=False)
+        self.resize_width = tk.StringVar(value="1600")
+        self.resize_height = tk.StringVar(value="2000")
+        self.resize_mode = tk.StringVar(value="Fit")
+        self.eraser_enabled = tk.BooleanVar(value=False)
+        self.eraser_size = tk.DoubleVar(value=4)
+        self.eraser_strokes = []
 
         self._build_ui()
         self._load_backgrounds()
@@ -343,6 +366,82 @@ class KADEApp(tk.Tk):
 
         tuning.columnconfigure(1, weight=1)
 
+        geometry = ttk.LabelFrame(left, text="Optional Crop & Resize")
+        geometry.pack(fill="x", padx=4, pady=3)
+
+        ttk.Checkbutton(
+            geometry,
+            text="Enable crop",
+            variable=self.crop_enabled,
+            command=self._crop_enabled_changed,
+        ).grid(row=0, column=0, sticky="w", padx=8, pady=(5, 2))
+
+        crop_buttons = ttk.Frame(geometry)
+        crop_buttons.grid(row=1, column=0, columnspan=3, sticky="ew", padx=8, pady=4)
+        ttk.Button(crop_buttons, text="Crop image", command=self._start_crop).pack(side="left", padx=(0, 5))
+        ttk.Button(crop_buttons, text="Apply crop", command=self._apply_crop).pack(side="left", padx=5)
+        ttk.Button(crop_buttons, text="Cancel", command=self._cancel_crop).pack(side="left", padx=5)
+        ttk.Button(crop_buttons, text="Reset crop", command=self._reset_crop).pack(side="left", padx=5)
+
+        ttk.Label(
+            geometry,
+            text="Drag the crop line, a corner, or inside the box to move it.",
+        ).grid(row=2, column=0, columnspan=3, sticky="w", padx=8, pady=(0, 6))
+
+        ttk.Checkbutton(
+            geometry,
+            text="Enable resize",
+            variable=self.resize_enabled,
+        ).grid(row=3, column=0, sticky="w", padx=8, pady=(8, 3))
+
+        size_row = ttk.Frame(geometry)
+        size_row.grid(row=3, column=1, sticky="w", padx=8, pady=(8, 3))
+
+        ttk.Label(size_row, text="W").pack(side="left")
+        ttk.Entry(size_row, textvariable=self.resize_width, width=7).pack(
+            side="left", padx=(4, 10)
+        )
+        ttk.Label(size_row, text="H").pack(side="left")
+        ttk.Entry(size_row, textvariable=self.resize_height, width=7).pack(
+            side="left", padx=(4, 10)
+        )
+        ttk.Label(size_row, text="px").pack(side="left")
+
+        ttk.Label(geometry, text="Resize mode").grid(
+            row=4, column=0, sticky="w", padx=8, pady=(2, 6)
+        )
+        ttk.Combobox(
+            geometry,
+            textvariable=self.resize_mode,
+            values=("Fit", "Fill"),
+            state="readonly",
+            width=12,
+        ).grid(row=4, column=1, sticky="w", padx=8, pady=(2, 6))
+
+        ttk.Label(
+            geometry,
+            text="Fit keeps the whole image. Fill uses the full target size and may crop edges.",
+        ).grid(
+            row=5, column=0, columnspan=3, sticky="w", padx=8, pady=(0, 6)
+        )
+
+        geometry.columnconfigure(1, weight=1)
+
+        eraser = ttk.LabelFrame(left, text="Manual Eraser")
+        eraser.pack(fill="x", padx=4, pady=3)
+
+        eraser_buttons = ttk.Frame(eraser)
+        eraser_buttons.grid(row=0, column=0, columnspan=3, sticky="ew", padx=8, pady=(6, 3))
+        ttk.Button(eraser_buttons, text="Pick Eraser", command=self._start_eraser).pack(side="left", padx=(0, 5))
+        ttk.Button(eraser_buttons, text="Apply", command=self._apply_eraser).pack(side="left", padx=5)
+        ttk.Button(eraser_buttons, text="Undo", command=self._undo_eraser).pack(side="left", padx=5)
+        ttk.Button(eraser_buttons, text="Reset", command=self._reset_eraser).pack(side="left", padx=5)
+        self._slider(eraser, 1, "Eraser size", self.eraser_size, 1, 15, "%")
+        ttk.Label(eraser, text="Pick Eraser, then paint over the unwanted area.").grid(
+            row=2, column=0, columnspan=3, sticky="w", padx=8, pady=(0, 6)
+        )
+        eraser.columnconfigure(1, weight=1)
+
         actions = ttk.Frame(left)
         actions.pack(fill="x", padx=4, pady=4)
 
@@ -425,16 +524,20 @@ class KADEApp(tk.Tk):
         )
         self.preview_frame.pack_propagate(False)
 
-        self.preview_label = ttk.Label(
+        self.preview_label = tk.Canvas(
             self.preview_frame,
-            text="Scan a folder, then click Preview sample.",
-            anchor="center",
-            justify="center",
+            background="#202124",
+            highlightthickness=0,
+            cursor="crosshair",
         )
         self.preview_label.pack(
             fill="both",
             expand=True,
         )
+        self.preview_label.bind("<ButtonPress-1>", self._crop_press)
+        self.preview_label.bind("<B1-Motion>", self._crop_drag)
+        self.preview_label.bind("<ButtonRelease-1>", self._crop_release)
+        self.preview_label.bind("<Configure>", lambda _event: self._draw_preview_canvas())
 
         ttk.Label(
             preview,
@@ -699,6 +802,18 @@ class KADEApp(tk.Tk):
             "saturation": 0.0,
             "vibrance": 0.0,
             "corner_light": 0.0,
+            "crop_enabled": False,
+            "crop_left": 0.0,
+            "crop_right": 0.0,
+            "crop_top": 0.0,
+            "crop_bottom": 0.0,
+            "resize_enabled": False,
+            "resize_width": 1600,
+            "resize_height": 2000,
+            "resize_mode": "Fit",
+            "eraser_enabled": False,
+            "eraser_size": 4.0,
+            "eraser_strokes": [],
         }
 
     def _current_settings(self):
@@ -714,6 +829,18 @@ class KADEApp(tk.Tk):
             "saturation": float(self.saturation.get()),
             "vibrance": float(self.vibrance.get()),
             "corner_light": float(self.corner_light.get()),
+            "crop_enabled": bool(self.crop_enabled.get()),
+            "crop_left": float(self.crop_left.get()),
+            "crop_right": float(self.crop_right.get()),
+            "crop_top": float(self.crop_top.get()),
+            "crop_bottom": float(self.crop_bottom.get()),
+            "resize_enabled": bool(self.resize_enabled.get()),
+            "resize_width": int(float(self.resize_width.get() or 1600)),
+            "resize_height": int(float(self.resize_height.get() or 2000)),
+            "resize_mode": str(self.resize_mode.get() or "Fit"),
+            "eraser_enabled": bool(self.eraser_enabled.get()),
+            "eraser_size": float(self.eraser_size.get()),
+            "eraser_strokes": list(self.eraser_strokes),
         }
 
     def _save_current_settings(self):
@@ -742,6 +869,18 @@ class KADEApp(tk.Tk):
         self.saturation.set(settings["saturation"])
         self.vibrance.set(settings["vibrance"])
         self.corner_light.set(settings["corner_light"])
+        self.crop_enabled.set(settings["crop_enabled"])
+        self.crop_left.set(settings["crop_left"])
+        self.crop_right.set(settings["crop_right"])
+        self.crop_top.set(settings["crop_top"])
+        self.crop_bottom.set(settings["crop_bottom"])
+        self.resize_enabled.set(settings["resize_enabled"])
+        self.resize_width.set(str(settings["resize_width"]))
+        self.resize_height.set(str(settings["resize_height"]))
+        self.resize_mode.set(settings["resize_mode"])
+        self.eraser_enabled.set(settings.get("eraser_enabled", False))
+        self.eraser_size.set(settings.get("eraser_size", 4.0))
+        self.eraser_strokes = list(settings.get("eraser_strokes", []))
 
     def _apply_current_to_all(self):
         if not self.captures:
@@ -768,6 +907,23 @@ class KADEApp(tk.Tk):
             self.saturation.set(0)
         if hasattr(self, "corner_light"):
             self.corner_light.set(0)
+
+        self.crop_enabled.set(False)
+        self.crop_editing = False
+        self.crop_before_edit = None
+        self.crop_left.set(0)
+        self.crop_right.set(0)
+        self.crop_top.set(0)
+        self.crop_bottom.set(0)
+
+        self.resize_enabled.set(False)
+        self.resize_width.set("1600")
+        self.resize_height.set("2000")
+        self.resize_mode.set("Fit")
+        self.eraser_enabled.set(False)
+        self.eraser_editing = False
+        self.eraser_strokes = []
+        self.eraser_size.set(4)
 
         if hasattr(self, "_save_current_settings"):
             self._save_current_settings()
@@ -901,7 +1057,29 @@ class KADEApp(tk.Tk):
             self.saturation.get(),
             self.vibrance.get(),
             self.corner_light.get(),
+            self.crop_enabled.get(),
+            self.crop_left.get(),
+            self.crop_right.get(),
+            self.crop_top.get(),
+            self.crop_bottom.get(),
+            self.resize_enabled.get(),
+            self.resize_width.get(),
+            self.resize_height.get(),
+            self.resize_mode.get(),
+            self.eraser_enabled.get(),
+            list(self.eraser_strokes),
         )
+
+        # While the crop box is being adjusted, show the uncropped image under
+        # the overlay. The saved percentages are still used for processing.
+        if self.crop_editing:
+            values = values[:11] + (False,) + values[12:]
+
+        if self.eraser_editing:
+            values = list(values)
+            values[11] = False
+            values[16] = False
+            values = tuple(values)
 
         def worker():
             try:
@@ -955,16 +1133,318 @@ class KADEApp(tk.Tk):
         self.preview_photo = ImageTk.PhotoImage(
             fitted
         )
-
-        self.preview_label.configure(
-            image=self.preview_photo,
-            text="",
-        )
+        self.preview_image_size = fitted.size
+        self._draw_preview_canvas()
 
         self.preview_caption.set(
             f"{self.preview_index + 1} of {len(self.captures)} • "
             f"{capture.photo_id} • {capture.status}"
         )
+
+    def _draw_preview_canvas(self):
+        if not hasattr(self, "preview_label"):
+            return
+        canvas = self.preview_label
+        canvas.delete("all")
+        if not self.preview_photo or not self.preview_image_size:
+            canvas.create_text(
+                max(1, canvas.winfo_width()) / 2,
+                max(1, canvas.winfo_height()) / 2,
+                text="Scan a folder, then click Preview sample.",
+                fill="white",
+            )
+            return
+
+        width, height = self.preview_image_size
+        x0 = (max(1, canvas.winfo_width()) - width) / 2
+        y0 = (max(1, canvas.winfo_height()) - height) / 2
+        self.preview_image_box = (x0, y0, x0 + width, y0 + height)
+        canvas.create_image(x0, y0, image=self.preview_photo, anchor="nw", tags="preview")
+        if self.crop_editing:
+            self._draw_crop_overlay()
+
+    def _crop_rect(self):
+        if not self.preview_image_box:
+            return None
+        x0, y0, x1, y1 = self.preview_image_box
+        width, height = x1 - x0, y1 - y0
+        return (
+            x0 + width * float(self.crop_left.get()) / 100.0,
+            y0 + height * float(self.crop_top.get()) / 100.0,
+            x1 - width * float(self.crop_right.get()) / 100.0,
+            y1 - height * float(self.crop_bottom.get()) / 100.0,
+        )
+
+    def _draw_crop_overlay(self):
+        rect = self._crop_rect()
+        if not rect or not self.preview_image_box:
+            return
+        canvas = self.preview_label
+        ix0, iy0, ix1, iy1 = self.preview_image_box
+        x0, y0, x1, y1 = rect
+        shade = "#111111"
+        canvas.create_rectangle(ix0, iy0, ix1, y0, fill=shade, stipple="gray50", outline="", tags="crop")
+        canvas.create_rectangle(ix0, y1, ix1, iy1, fill=shade, stipple="gray50", outline="", tags="crop")
+        canvas.create_rectangle(ix0, y0, x0, y1, fill=shade, stipple="gray50", outline="", tags="crop")
+        canvas.create_rectangle(x1, y0, ix1, y1, fill=shade, stipple="gray50", outline="", tags="crop")
+        canvas.create_rectangle(x0, y0, x1, y1, outline="#ffffff", width=2, tags="crop")
+
+        # Rule-of-thirds guides make product alignment easier.
+        for fraction in (1 / 3, 2 / 3):
+            gx = x0 + (x1 - x0) * fraction
+            gy = y0 + (y1 - y0) * fraction
+            canvas.create_line(gx, y0, gx, y1, fill="#dddddd", dash=(4, 4), tags="crop")
+            canvas.create_line(x0, gy, x1, gy, fill="#dddddd", dash=(4, 4), tags="crop")
+
+        handle = 5
+        for hx, hy in ((x0, y0), (x1, y0), (x0, y1), (x1, y1)):
+            canvas.create_rectangle(
+                hx - handle, hy - handle, hx + handle, hy + handle,
+                fill="white", outline="#222222", tags="crop",
+            )
+
+    def _crop_enabled_changed(self):
+        if self.crop_enabled.get():
+            self._start_crop()
+            self.crop_before_edit = (
+                False, float(self.crop_left.get()), float(self.crop_right.get()),
+                float(self.crop_top.get()), float(self.crop_bottom.get()),
+            )
+        else:
+            self.crop_editing = False
+            self._reset_crop_values()
+            self._save_current_settings()
+            self._preview_sample()
+
+    def _start_crop(self):
+        if not self.captures:
+            self._scan()
+        if not self.captures:
+            return
+        self.crop_before_edit = (
+            bool(self.crop_enabled.get()), float(self.crop_left.get()),
+            float(self.crop_right.get()), float(self.crop_top.get()),
+            float(self.crop_bottom.get()),
+        )
+        self.crop_enabled.set(True)
+        self.crop_editing = True
+        self._render_capture(self.preview_index)
+        self._write("Crop mode: drag edges, corners, or the crop area.")
+
+    def _apply_crop(self):
+        if not self.crop_enabled.get():
+            return
+        self.crop_editing = False
+        self.crop_before_edit = None
+        self._save_current_settings()
+        self._render_capture(self.preview_index)
+        self._write("Crop applied to this image.")
+
+    def _cancel_crop(self):
+        if not self.crop_editing:
+            return
+        if self.crop_before_edit:
+            enabled, left, right, top, bottom = self.crop_before_edit
+            self.crop_enabled.set(enabled)
+            self.crop_left.set(left)
+            self.crop_right.set(right)
+            self.crop_top.set(top)
+            self.crop_bottom.set(bottom)
+        self.crop_editing = False
+        self.crop_before_edit = None
+        self._save_current_settings()
+        self._render_capture(self.preview_index)
+        self._write("Crop changes cancelled.")
+
+    def _reset_crop_values(self):
+        self.crop_left.set(0)
+        self.crop_right.set(0)
+        self.crop_top.set(0)
+        self.crop_bottom.set(0)
+
+    def _reset_crop(self):
+        self.crop_enabled.set(False)
+        self.crop_editing = False
+        self.crop_before_edit = None
+        self._reset_crop_values()
+        self._save_current_settings()
+        if self.captures:
+            self._render_capture(self.preview_index)
+        self._write("Crop reset to the full image.")
+
+    def _start_eraser(self):
+        if not self.captures:
+            self._scan()
+        if not self.captures:
+            return
+        self.crop_editing = False
+        self.eraser_enabled.set(True)
+        self.eraser_editing = True
+        self.preview_label.configure(cursor="circle")
+        self._render_capture(self.preview_index)
+        self._write("Eraser selected: paint over the unwanted area.")
+
+    def _apply_eraser(self):
+        if not self.eraser_enabled.get():
+            return
+        self.eraser_editing = False
+        self.eraser_active_stroke = None
+        self.preview_label.configure(cursor="crosshair")
+        self._save_current_settings()
+        self._render_capture(self.preview_index)
+        self._write("Eraser changes applied to this image.")
+
+    def _undo_eraser(self):
+        if self.eraser_strokes:
+            self.eraser_strokes.pop()
+            self.eraser_enabled.set(bool(self.eraser_strokes))
+            self._save_current_settings()
+            self._render_capture(self.preview_index)
+            self._write("Last eraser stroke removed.")
+
+    def _reset_eraser(self):
+        self.eraser_strokes = []
+        self.eraser_enabled.set(False)
+        self.eraser_editing = False
+        self.eraser_active_stroke = None
+        self.preview_label.configure(cursor="crosshair")
+        self._save_current_settings()
+        if self.captures:
+            self._render_capture(self.preview_index)
+        self._write("Eraser reset for this image.")
+
+    def _eraser_point(self, x, y):
+        if not self.preview_image_box:
+            return None
+        x0, y0, x1, y1 = self.preview_image_box
+        if not (x0 <= x <= x1 and y0 <= y <= y1):
+            return None
+        return [
+            round((x - x0) / max(1.0, x1 - x0), 5),
+            round((y - y0) / max(1.0, y1 - y0), 5),
+        ]
+
+    def _eraser_press(self, event):
+        point = self._eraser_point(event.x, event.y)
+        if point is None:
+            return
+        stroke = {"size": float(self.eraser_size.get()), "points": [point]}
+        self.eraser_strokes.append(stroke)
+        self.eraser_active_stroke = stroke
+
+    def _eraser_drag(self, event):
+        if self.eraser_active_stroke is None:
+            return
+        point = self._eraser_point(event.x, event.y)
+        if point is None:
+            return
+        points = self.eraser_active_stroke["points"]
+        previous = points[-1]
+        points.append(point)
+        if self.preview_image_box:
+            x0, y0, x1, _ = self.preview_image_box
+            px = x0 + previous[0] * (x1 - x0)
+            py = y0 + previous[1] * (self.preview_image_box[3] - y0)
+            width = max(2, int(float(self.eraser_size.get()) * (x1 - x0) / 100.0))
+            self.preview_label.create_line(
+                px, py, event.x, event.y,
+                fill="#ff4f7b", width=width, capstyle=tk.ROUND, tags="eraser_live",
+            )
+
+    def _eraser_release(self):
+        if self.eraser_active_stroke is None:
+            return
+        self.eraser_active_stroke = None
+        self.eraser_enabled.set(bool(self.eraser_strokes))
+        self._save_current_settings()
+        self._render_capture(self.preview_index)
+
+    def _crop_hit_test(self, x, y):
+        rect = self._crop_rect()
+        if not rect:
+            return None
+        x0, y0, x1, y1 = rect
+        tolerance = 12
+        near_left = abs(x - x0) <= tolerance
+        near_right = abs(x - x1) <= tolerance
+        near_top = abs(y - y0) <= tolerance
+        near_bottom = abs(y - y1) <= tolerance
+        if near_left and near_top:
+            return "nw"
+        if near_right and near_top:
+            return "ne"
+        if near_left and near_bottom:
+            return "sw"
+        if near_right and near_bottom:
+            return "se"
+        if near_left and y0 <= y <= y1:
+            return "w"
+        if near_right and y0 <= y <= y1:
+            return "e"
+        if near_top and x0 <= x <= x1:
+            return "n"
+        if near_bottom and x0 <= x <= x1:
+            return "s"
+        if x0 < x < x1 and y0 < y < y1:
+            return "move"
+        return None
+
+    def _crop_press(self, event):
+        if self.eraser_editing:
+            self._eraser_press(event)
+            return
+        if not self.crop_editing:
+            return
+        mode = self._crop_hit_test(event.x, event.y)
+        if mode:
+            self.crop_drag_mode = mode
+            self.crop_drag_start = (event.x, event.y)
+            self.crop_start_rect = self._crop_rect()
+
+    def _crop_drag(self, event):
+        if self.eraser_editing:
+            self._eraser_drag(event)
+            return
+        if not self.crop_drag_mode or not self.crop_start_rect or not self.preview_image_box:
+            return
+        ix0, iy0, ix1, iy1 = self.preview_image_box
+        x0, y0, x1, y1 = self.crop_start_rect
+        dx = event.x - self.crop_drag_start[0]
+        dy = event.y - self.crop_drag_start[1]
+        mode = self.crop_drag_mode
+        minimum = 30
+
+        if mode == "move":
+            dx = max(ix0 - x0, min(dx, ix1 - x1))
+            dy = max(iy0 - y0, min(dy, iy1 - y1))
+            x0, x1 = x0 + dx, x1 + dx
+            y0, y1 = y0 + dy, y1 + dy
+        else:
+            if "w" in mode:
+                x0 = max(ix0, min(x0 + dx, x1 - minimum))
+            if "e" in mode:
+                x1 = min(ix1, max(x1 + dx, x0 + minimum))
+            if "n" in mode:
+                y0 = max(iy0, min(y0 + dy, y1 - minimum))
+            if "s" in mode:
+                y1 = min(iy1, max(y1 + dy, y0 + minimum))
+
+        width, height = ix1 - ix0, iy1 - iy0
+        self.crop_left.set(round((x0 - ix0) * 100.0 / width, 2))
+        self.crop_right.set(round((ix1 - x1) * 100.0 / width, 2))
+        self.crop_top.set(round((y0 - iy0) * 100.0 / height, 2))
+        self.crop_bottom.set(round((iy1 - y1) * 100.0 / height, 2))
+        self._draw_preview_canvas()
+
+    def _crop_release(self, _event):
+        if self.eraser_editing:
+            self._eraser_release()
+            return
+        if self.crop_drag_mode:
+            self.crop_drag_mode = None
+            self.crop_drag_start = None
+            self.crop_start_rect = None
+            self._save_current_settings()
 
     def _previous_preview(self):
         if self.captures:
