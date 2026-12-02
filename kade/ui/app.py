@@ -26,6 +26,9 @@ class KADEApp(tk.Tk):
         self.engine = ImageStudioEngine()
         self.captures = []
         self.preview_photo = None
+        self._preview_request = 0
+        self._slider_preview_job = None
+        self._preview_in_progress = False
         self.preview_image_size = None
         self.preview_image_box = None
         self.crop_editing = False
@@ -582,7 +585,7 @@ class KADEApp(tk.Tk):
             pady=2,
         )
 
-        tk.Scale(
+        scale = tk.Scale(
             parent,
             variable=variable,
             from_=low,
@@ -591,7 +594,10 @@ class KADEApp(tk.Tk):
             resolution=1,
             showvalue=True,
             length=320,
-        ).grid(
+        )
+        if variable is not self.eraser_size:
+            scale.configure(command=self._schedule_slider_preview)
+        scale.grid(
             row=row,
             column=1,
             sticky="ew",
@@ -633,6 +639,8 @@ class KADEApp(tk.Tk):
                 suggested = self.engine.suggest_auto_finish(capture)
 
                 def apply():
+                    if not self.captures or self.captures[self.preview_index] is not capture:
+                        return
                     self.brightness_boost.set(suggested.get("brightness_boost", 0))
                     self.lighting_balance.set(suggested.get("lighting_balance", 0))
                     self.highlights.set(suggested.get("highlights", 0))
@@ -835,8 +843,8 @@ class KADEApp(tk.Tk):
             "crop_top": float(self.crop_top.get()),
             "crop_bottom": float(self.crop_bottom.get()),
             "resize_enabled": bool(self.resize_enabled.get()),
-            "resize_width": int(float(self.resize_width.get() or 1600)),
-            "resize_height": int(float(self.resize_height.get() or 2000)),
+            "resize_width": self.resize_width.get(),
+            "resize_height": self.resize_height.get(),
             "resize_mode": str(self.resize_mode.get() or "Fit"),
             "eraser_enabled": bool(self.eraser_enabled.get()),
             "eraser_size": float(self.eraser_size.get()),
@@ -854,6 +862,13 @@ class KADEApp(tk.Tk):
         if not self.captures:
             return
         capture = self.captures[self.preview_index]
+        self.crop_editing = False
+        self.crop_drag_mode = None
+        self.crop_before_edit = None
+        self.eraser_editing = False
+        self.eraser_active_stroke = None
+        self.preview_image_box = None
+        self.preview_label.configure(cursor="crosshair")
         settings = self._default_settings()
         saved = self.image_settings.get(capture.photo_id, {})
         if isinstance(saved, dict):
@@ -1024,6 +1039,31 @@ class KADEApp(tk.Tk):
         except Exception as exc:
             messagebox.showerror("KADE", str(exc))
 
+    def _schedule_slider_preview(self, _value):
+        if not self.captures:
+            return
+        self._cancel_slider_preview()
+        capture = self.captures[self.preview_index]
+        self._slider_preview_job = self.after(
+            120, self._refresh_slider_preview, capture
+        )
+
+    def _cancel_slider_preview(self):
+        if self._slider_preview_job is not None:
+            self.after_cancel(self._slider_preview_job)
+            self._slider_preview_job = None
+
+    def _refresh_slider_preview(self, capture):
+        self._slider_preview_job = None
+        if not self.captures or self.captures[self.preview_index] is not capture:
+            return
+        if self._preview_in_progress:
+            self._slider_preview_job = self.after(
+                120, self._refresh_slider_preview, capture
+            )
+            return
+        self._render_capture(self.preview_index)
+
     def _preview_sample(self):
         if not self.captures:
             self._scan()
@@ -1035,7 +1075,14 @@ class KADEApp(tk.Tk):
             )
 
     def _render_capture(self, index):
+        self._cancel_slider_preview()
         self.preview_index = index % len(self.captures)
+        self._preview_request += 1
+        self._preview_in_progress = True
+        request = self._preview_request
+        background = self._selected_background()
+        remove_background = self.remove_background.get()
+        mode = self.mode.get()
 
         capture = self.captures[
             self.preview_index
@@ -1073,7 +1120,7 @@ class KADEApp(tk.Tk):
         # While the crop box is being adjusted, show the uncropped image under
         # the overlay. The saved percentages are still used for processing.
         if self.crop_editing:
-            values = values[:11] + (False,) + values[12:]
+            values = values[:11] + (False,) + values[12:16] + (False,) + values[17:]
 
         if self.eraser_editing:
             values = list(values)
@@ -1085,9 +1132,9 @@ class KADEApp(tk.Tk):
             try:
                 image = self.engine.make_preview(
                     capture,
-                    self._selected_background(),
-                    self.remove_background.get(),
-                    self.mode.get(),
+                    background,
+                    remove_background,
+                    mode,
                     *values,
                 )
 
@@ -1096,7 +1143,7 @@ class KADEApp(tk.Tk):
                     lambda: self._show_preview(
                         image,
                         capture,
-                    ),
+                    ) if request == self._preview_request else None,
                 )
 
             except Exception as exc:
@@ -1105,19 +1152,24 @@ class KADEApp(tk.Tk):
                     lambda err=str(exc): messagebox.showerror(
                         "KADE",
                         err,
-                    ),
+                    ) if request == self._preview_request else None,
                 )
 
             finally:
                 self.after(
                     0,
-                    lambda: self.status_text.set("Ready"),
+                    lambda: self._finish_preview(request),
                 )
 
         threading.Thread(
             target=worker,
             daemon=True,
         ).start()
+
+    def _finish_preview(self, request):
+        if request == self._preview_request:
+            self._preview_in_progress = False
+            self.status_text.set("Ready")
 
     def _show_preview(self, image, capture):
         fitted = image.copy()
@@ -1217,6 +1269,10 @@ class KADEApp(tk.Tk):
             self._preview_sample()
 
     def _start_crop(self):
+        if self.eraser_editing:
+            self.eraser_editing = False
+            self.eraser_active_stroke = None
+            self.preview_label.configure(cursor="crosshair")
         if not self.captures:
             self._scan()
         if not self.captures:
@@ -1461,22 +1517,25 @@ class KADEApp(tk.Tk):
             self._render_capture(self.preview_index)
 
     def _process(self):
+        self._save_current_settings()
+        folder = Path(self.input_folder.get()).expanduser()
+        background = self._selected_background()
+        remove_background = self.remove_background.get()
+        mode = self.mode.get()
+        settings = json.loads(json.dumps(self.image_settings))
         self._background_job(
-            self._run_process,
+            lambda: self._run_process(folder, background, remove_background, mode, settings),
             "Processing batch…",
         )
 
-    def _run_process(self):
-        self._save_current_settings()
-        self._save_session()
-
+    def _run_process(self, folder, background, remove_background, mode, settings):
         rows = self.engine.process_batch(
-            Path(self.input_folder.get()),
-            self._selected_background(),
-            self.remove_background.get(),
-            self.mode.get(),
+            folder,
+            background,
+            remove_background,
+            mode,
             self._progress,
-            per_image_settings=self.image_settings,
+            per_image_settings=settings,
             resume=True,
         )
 
