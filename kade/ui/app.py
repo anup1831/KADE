@@ -15,6 +15,11 @@ from kade.modules.image_studio.engine import ImageStudioEngine
 
 
 class KADEApp(tk.Tk):
+    CROP_OUTPUT_PRESETS = {
+        "Square 1:1 — 2000 × 2000": (2000, 2000),
+        "Portrait 4:5 — 1600 × 2000": (1600, 2000),
+        "Landscape 4:3 — 2000 × 1500": (2000, 1500),
+    }
     PREVIEW_MAX_WIDTH = 420
     PREVIEW_MAX_HEIGHT = 480
 
@@ -78,6 +83,7 @@ class KADEApp(tk.Tk):
         self.resize_width = tk.StringVar(value="1600")
         self.resize_height = tk.StringVar(value="2000")
         self.resize_mode = tk.StringVar(value="Fit")
+        self.crop_output_preset = tk.StringVar(value="Free crop")
         self.eraser_enabled = tk.BooleanVar(value=False)
         self.eraser_size = tk.DoubleVar(value=4)
         self.eraser_strokes = []
@@ -427,6 +433,22 @@ class KADEApp(tk.Tk):
         ).grid(
             row=5, column=0, columnspan=3, sticky="w", padx=8, pady=(0, 6)
         )
+
+        ttk.Label(geometry, text="Crop output").grid(
+            row=6, column=0, sticky="w", padx=8, pady=(4, 2)
+        )
+        ttk.Combobox(
+            geometry,
+            textvariable=self.crop_output_preset,
+            values=("Free crop", *self.CROP_OUTPUT_PRESETS),
+            state="readonly",
+            width=28,
+        ).grid(row=6, column=1, columnspan=2, sticky="w", padx=8, pady=(4, 2))
+        ttk.Label(
+            geometry,
+            text="Fixed presets center-trim on Apply crop to avoid stretching.",
+            wraplength=350,
+        ).grid(row=7, column=0, columnspan=3, sticky="w", padx=8, pady=(0, 6))
 
         geometry.columnconfigure(1, weight=1)
 
@@ -1288,8 +1310,15 @@ class KADEApp(tk.Tk):
         self._write("Crop mode: drag edges, corners, or the crop area.")
 
     def _apply_crop(self):
-        if not self.crop_enabled.get():
+        if not self.captures or not self.crop_enabled.get():
             return
+        size = self.CROP_OUTPUT_PRESETS.get(self.crop_output_preset.get())
+        if size is not None:
+            width, height = size
+            self.resize_width.set(str(width))
+            self.resize_height.set(str(height))
+            self.resize_mode.set("Fill")
+            self.resize_enabled.set(True)
         self.crop_editing = False
         self.crop_before_edit = None
         self._save_current_settings()
