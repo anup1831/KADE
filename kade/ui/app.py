@@ -437,16 +437,18 @@ class KADEApp(tk.Tk):
         ttk.Label(geometry, text="Crop output").grid(
             row=6, column=0, sticky="w", padx=8, pady=(4, 2)
         )
-        ttk.Combobox(
+        crop_output = ttk.Combobox(
             geometry,
             textvariable=self.crop_output_preset,
             values=("Free crop", *self.CROP_OUTPUT_PRESETS),
             state="readonly",
             width=28,
-        ).grid(row=6, column=1, columnspan=2, sticky="w", padx=8, pady=(4, 2))
+        )
+        crop_output.grid(row=6, column=1, columnspan=2, sticky="w", padx=8, pady=(4, 2))
+        crop_output.bind("<<ComboboxSelected>>", self._crop_output_changed)
         ttk.Label(
             geometry,
-            text="Fixed presets center-trim on Apply crop to avoid stretching.",
+            text="Presets update the preview immediately and center-trim without stretching.",
             wraplength=350,
         ).grid(row=7, column=0, columnspan=3, sticky="w", padx=8, pady=(0, 6))
 
@@ -1309,9 +1311,7 @@ class KADEApp(tk.Tk):
         self._render_capture(self.preview_index)
         self._write("Crop mode: drag edges, corners, or the crop area.")
 
-    def _apply_crop(self):
-        if not self.captures or not self.crop_enabled.get():
-            return
+    def _set_crop_output_size(self):
         size = self.CROP_OUTPUT_PRESETS.get(self.crop_output_preset.get())
         if size is not None:
             width, height = size
@@ -1319,6 +1319,26 @@ class KADEApp(tk.Tk):
             self.resize_height.set(str(height))
             self.resize_mode.set("Fill")
             self.resize_enabled.set(True)
+
+    def _crop_output_changed(self, _event):
+        if not self.captures:
+            return
+        self._set_crop_output_size()
+        if self.crop_output_preset.get() == "Free crop":
+            self.resize_enabled.set(False)
+        if self.crop_editing:
+            self.crop_editing = False
+            self.crop_before_edit = None
+        if self.eraser_editing:
+            self.eraser_editing = False
+            self.eraser_active_stroke = None
+            self.preview_label.configure(cursor="crosshair")
+        self._preview_sample()
+
+    def _apply_crop(self):
+        if not self.captures or not self.crop_enabled.get():
+            return
+        self._set_crop_output_size()
         self.crop_editing = False
         self.crop_before_edit = None
         self._save_current_settings()
