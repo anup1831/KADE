@@ -11,18 +11,21 @@ from typing import Callable
 
 import numpy as np
 from PIL import Image, ImageDraw, ImageEnhance, ImageFilter, ImageOps, ImageStat
+from pillow_heif import register_heif_opener
 
 from kade.core.paths import DATA, CONFIG, ensure_directories
 from .models import Capture, ProcessResult
 
 RAW_EXTS = {".nef", ".cr2", ".cr3", ".arw", ".dng", ".raf", ".orf", ".rw2"}
-STANDARD_EXTS = {".jpg", ".jpeg", ".png", ".webp", ".tif", ".tiff"}
+HEIF_EXTS = {".heic", ".heif"}
+STANDARD_EXTS = {".jpg", ".jpeg", ".png", ".webp", ".tif", ".tiff"} | HEIF_EXTS
 JPEG_EXTS = {".jpg", ".jpeg"}
 ProgressFn = Callable[[int, int, str], None]
 
 
 class ImageStudioEngine:
     def __init__(self):
+        register_heif_opener()
         ensure_directories()
         cfg = json.loads((CONFIG / "image_profiles.json").read_text(encoding="utf-8"))
         self.processing = cfg["processing"]
@@ -59,7 +62,7 @@ class ImageStudioEngine:
         out = []
         for stem, items in sorted(groups.items()):
             raws = [p for p in items if p.suffix.lower() in RAW_EXTS]
-            std = [p for p in items if p.suffix.lower() in STANDARD_EXTS]
+            std = [p for p in items if p.suffix.lower() in STANDARD_EXTS - HEIF_EXTS]
             jpg = [p for p in std if p.suffix.lower() in JPEG_EXTS]
 
             if raws and jpg:
@@ -68,6 +71,10 @@ class ImageStudioEngine:
                 out.append(Capture(stem, "raw", raws[0], None))
             elif std:
                 out.append(Capture(stem, "standard", None, std[0]))
+            # Keep HEIC and its same-stem JPEG distinct.
+            for image in items:
+                if image.suffix.lower() in HEIF_EXTS:
+                    out.append(Capture(image.name.lower(), "standard", None, image))
         return out
 
     def _native_raw_convert(self, path):
@@ -622,12 +629,16 @@ class ImageStudioEngine:
                 fillcolor=(0, 0, 0, 0),
             )
 
-        source = self._adjust_full_image(
-            source.convert("RGB"),
+        source = self._adjust_subject(
+            source,
             mode,
             brightness_boost,
+            lighting_balance,
             highlights,
             shadows,
+            saturation,
+            vibrance,
+            corner_light,
         )
 
         fitted = ImageOps.contain(
@@ -641,7 +652,7 @@ class ImageStudioEngine:
         y = (canvas.height - fitted.height) // 2
         y += int(canvas.height * (vertical_percent / 100))
 
-        canvas.paste(fitted, (x, y))
+        canvas.paste(fitted, (x, y), fitted.getchannel("A"))
         return canvas
 
     def _apply_optional_crop_resize(
@@ -877,8 +888,11 @@ class ImageStudioEngine:
     def _batch_state_path(self, folder: Path):
         state_dir = DATA / "sessions"
         state_dir.mkdir(parents=True, exist_ok=True)
-        safe_name = folder.resolve().name or "batch"
-        return state_dir / f"{safe_name}_batch_state.json"
+        return state_dir / f"{self._shoot_key(folder)}_batch_state.json"
+
+    @staticmethod
+    def _shoot_key(folder):
+        return hashlib.sha256(str(Path(folder).resolve()).encode()).hexdigest()[:16]
 
     def _load_batch_state(self, folder: Path):
         path = self._batch_state_path(folder)
@@ -979,7 +993,7 @@ class ImageStudioEngine:
         # A reviewed image may have been moved from Processed to Approved.
         # shutil.move preserves its modification time, so matching/newer mtime
         # identifies the same generation while excluding an older approved file.
-        return candidate.stat().st_mtime_ns >= int(saved_mtime_ns)
+        return candidate.stat().st_mtime_ns == int(saved_mtime_ns)
 
     def process_batch(
         self,
@@ -1021,6 +1035,7 @@ class ImageStudioEngine:
 
         for index, capture in enumerate(captures, 1):
             source = None
+            filename = f"{capture.photo_id}_{self._shoot_key(folder)}_processed.jpg"
 
             settings = {}
             if per_image_settings:
@@ -1100,7 +1115,7 @@ class ImageStudioEngine:
                 {},
             )
 
-            if resume and previous.get("signature") == current_signature:
+            if resume and previous.get("status") == "success" and previous.get("signature") == current_signature:
                 saved_mtime_ns = previous.get(
                     "output_mtime_ns"
                 )
@@ -1113,7 +1128,6 @@ class ImageStudioEngine:
                     candidates.append(Path(previous_output))
 
                 # The review workflow may move the same output afterward.
-                filename = f"{capture.photo_id}_processed.jpg"
                 candidates.extend(
                     [
                         DATA / "work/approved" / filename,
@@ -1248,7 +1262,7 @@ class ImageStudioEngine:
                     DATA
                     / "work"
                     / queue
-                    / f"{capture.photo_id}_processed.jpg"
+                    / filename
                 )
 
                 size = self._save_under_limit(
@@ -1335,7 +1349,7 @@ class ImageStudioEngine:
                 progress(
                     index,
                     len(captures),
-                    f"{capture.photo_id}: {result.status}",
+                    f"{capture.photo_id}: {result.status}" + (f" — {result_error}" if result_error else ""),
                 )
 
         return results
