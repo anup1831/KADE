@@ -231,7 +231,7 @@ class ImageStudioEngine:
             0,
             65535,
         ).astype(np.uint16)
-        gain_img = Image.fromarray(encoded, mode="I;16").resize(
+        gain_img = Image.fromarray(encoded).resize(
             rgba.size, Image.Resampling.BILINEAR
         )
         gain = (
@@ -748,6 +748,23 @@ class ImageStudioEngine:
 
         mask = Image.new("L", result.size, 0)
         draw = ImageDraw.Draw(mask)
+        effect = "erase"
+
+        def composite(current, current_mask, current_effect):
+            bounds = current_mask.getbbox()
+            if not bounds:
+                return current
+            if current_effect == "erase":
+                current.paste(clean_background.crop(bounds), bounds, current_mask.crop(bounds))
+            else:
+                radius = max(3, round(current.width * 0.018))
+                x0, y0, x1, y1 = bounds
+                pad = radius * 4
+                region = (max(0, x0-pad), max(0, y0-pad), min(current.width, x1+pad), min(current.height, y1+pad))
+                blurred = current.crop(region).filter(ImageFilter.GaussianBlur(radius))
+                current.paste(blurred, region, current_mask.crop(region))
+            return current
+
         for stroke in eraser_strokes:
             if not isinstance(stroke, dict):
                 continue
@@ -764,14 +781,19 @@ class ImageStudioEngine:
             ]
             if not pixels:
                 continue
-            if len(pixels) == 1:
-                x, y = pixels[0]
-                radius = width // 2
-                draw.ellipse((x - radius, y - radius, x + radius, y + radius), fill=255)
-            else:
+            stroke_effect = "blur" if stroke.get("effect") == "blur" else "erase"
+            if stroke_effect != effect:
+                result = composite(result, mask, effect)
+                mask = Image.new("L", result.size, 0)
+                draw = ImageDraw.Draw(mask)
+                effect = stroke_effect
+            if len(pixels) > 1:
                 draw.line(pixels, fill=255, width=width, joint="curve")
+            radius = width // 2
+            for x, y in (pixels[0], pixels[-1]):
+                draw.ellipse((x - radius, y - radius, x + radius, y + radius), fill=255)
 
-        return Image.composite(clean_background, result, mask)
+        return composite(result, mask, effect)
 
     @staticmethod
     def _save_under_limit(image, target, max_kb):
