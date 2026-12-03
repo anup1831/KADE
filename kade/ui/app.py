@@ -454,17 +454,18 @@ class KADEApp(tk.Tk):
 
         geometry.columnconfigure(1, weight=1)
 
-        eraser = ttk.LabelFrame(left, text="Manual Eraser")
+        eraser = ttk.LabelFrame(left, text="Retouch Brushes")
         eraser.pack(fill="x", padx=4, pady=3)
 
         eraser_buttons = ttk.Frame(eraser)
         eraser_buttons.grid(row=0, column=0, columnspan=3, sticky="ew", padx=8, pady=(6, 3))
         ttk.Button(eraser_buttons, text="Pick Eraser", command=self._start_eraser).pack(side="left", padx=(0, 5))
+        ttk.Button(eraser_buttons, text="Blur text", command=lambda: self._start_eraser("blur")).pack(side="left", padx=5)
         ttk.Button(eraser_buttons, text="Apply", command=self._apply_eraser).pack(side="left", padx=5)
         ttk.Button(eraser_buttons, text="Undo", command=self._undo_eraser).pack(side="left", padx=5)
         ttk.Button(eraser_buttons, text="Reset", command=self._reset_eraser).pack(side="left", padx=5)
-        self._slider(eraser, 1, "Eraser size", self.eraser_size, 1, 15, "%")
-        ttk.Label(eraser, text="Pick Eraser, then paint over the unwanted area.").grid(
+        self._slider(eraser, 1, "Brush size", self.eraser_size, 1, 15, "%")
+        ttk.Label(eraser, text="Choose a brush and paint in the preview. Undo and Reset affect both brushes.", wraplength=350).grid(
             row=2, column=0, columnspan=3, sticky="w", padx=8, pady=(0, 6)
         )
         eraser.columnconfigure(1, weight=1)
@@ -1377,17 +1378,20 @@ class KADEApp(tk.Tk):
             self._render_capture(self.preview_index)
         self._write("Crop reset to the full image.")
 
-    def _start_eraser(self):
+    def _start_eraser(self, effect="erase"):
         if not self.captures:
             self._scan()
         if not self.captures:
             return
         self.crop_editing = False
+        self._retouch_effect = effect
+        self.eraser_active_stroke = None
+        self.preview_image_box = None
         self.eraser_enabled.set(True)
         self.eraser_editing = True
         self.preview_label.configure(cursor="circle")
         self._render_capture(self.preview_index)
-        self._write("Eraser selected: paint over the unwanted area.")
+        self._write("Blur brush selected: paint over text." if effect == "blur" else "Eraser selected: paint over the unwanted area.")
 
     def _apply_eraser(self):
         if not self.eraser_enabled.get():
@@ -1433,7 +1437,7 @@ class KADEApp(tk.Tk):
         point = self._eraser_point(event.x, event.y)
         if point is None:
             return
-        stroke = {"size": float(self.eraser_size.get()), "points": [point]}
+        stroke = {"size": float(self.eraser_size.get()), "points": [point], "effect": self._retouch_effect}
         self.eraser_strokes.append(stroke)
         self.eraser_active_stroke = stroke
 
